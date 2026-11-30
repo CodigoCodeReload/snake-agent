@@ -3,14 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App de Prueba</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="src/style.css">
+    <link rel="stylesheet" href="src/styles/game.css">
 </head>
 <body>
-    <h1>¡Hola desde la App de Prueba!</h1>
-    <p>Este es un ejemplo de una aplicación simple.</p>
-    <button id="myButton">Haz clic aquí</button>
-    <div id="message"></div>
+    <div class="game-container">
+        <h1>Snake Game</h1>
+        <div class="score-board">
+            <div class="score-box">Score: <span id="score">0</span></div>
+            <div class="score-box">High Score: <span id="high-score">0</span></div>
+        </div>
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div id="game-over-overlay" class="overlay hidden">
+                <h2>Game Over</h2>
+                <p>Your final score: <span id="final-score">0</span></p>
+                <button id="restart-button">Play Again</button>
+                <div class="controls-hint">Use arrow keys or WASD to move.</div>
+            </div>
+        </div>
+        <div class="mobile-controls">
+            <div class="d-row">
+                <button id="up-btn" class="d-btn">&#9650;</button>
+            </div>
+            <div class="d-row">
+                <button id="left-btn" class="d-btn">&#9664;</button>
+                <button id="down-btn" class="d-btn">&#9660;</button>
+                <button id="right-btn" class="d-btn">&#9654;</button>
+            </div>
+            <div class="controls-hint">Tap the buttons to move.</div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

@@ -1,206 +1,217 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const scoreDisplay = document.getElementById('score');
+const highScoreDisplay = document.getElementById('high-score');
+const gameOverOverlay = document.getElementById('game-over-overlay');
+const restartButton = document.getElementById('restart-button');
+const finalScoreDisplay = document.getElementById('final-score');
 
-const scoreElement = document.getElementById('score');
-const highScoreElement = document.getElementById('high-score');
-const finalScoreElement = document.getElementById('final-score');
-const gameOverScreen = document.getElementById('game-over-screen');
-const restartBtn = document.getElementById('restart-btn');
+const UP = { x: 0, y: -1 };
+const DOWN = { x: 0, y: 1 };
+const LEFT = { x: -1, y: 0 };
+const RIGHT = { x: 1, y: 0 };
 
-// Configuración de la cuadrícula
-const gridSize = 20; // Tamaño de cada celda en px
-const tileCount = canvas.width / gridSize; // 400 / 20 = 20 celdas por lado
-
-// Estado del juego
-let snake = [];
+let snake = [
+    { x: 10, y: 10 }
+];
 let food = { x: 0, y: 0 };
-let dx = gridSize; // Velocidad X inicial (movimiento a la derecha)
-let dy = 0;        // Velocidad Y inicial
+let dx = 0;
+let dy = 0;
+let changingDirection = false;
 let score = 0;
 let highScore = localStorage.getItem('snakeHighScore') || 0;
-let gameInterval = null;
-let changingDirection = false; // Evita giros de 180° inmediatos por múltiples pulsaciones
+let gameInterval;
 
-highScoreElement.textContent = highScore;
+const GAME_SPEED = 150; // milliseconds
+const GRID_SIZE = 20;
 
-// Event Listeners para Teclado
-document.addEventListener('keydown', changeDirection);
-restartBtn.addEventListener('click', startGame);
+// Mobile button elements
+const upBtn = document.getElementById('up-btn');
+const downBtn = document.getElementById('down-btn');
+const leftBtn = document.getElementById('left-btn');
+const rightBtn = document.getElementById('right-btn');
 
-// Event Listeners para Controles Táctiles/Móviles
-document.getElementById('btn-up').addEventListener('click', () => setDirection('up'));
-document.getElementById('btn-down').addEventListener('click', () => setDirection('down'));
-document.getElementById('btn-left').addEventListener('click', () => setDirection('left'));
-document.getElementById('btn-right').addEventListener('click', () => setDirection('right'));
-
-// Iniciar el juego automáticamente al cargar
-startGame();
-
-function startGame() {
-    // Restablecer variables
-    snake = [
-        { x: 160, y: 200 },
-        { x: 140, y: 200 },
-        { x: 120, y: 200 }
-    ];
-    score = 0;
-    dx = gridSize;
-    dy = 0;
-    scoreElement.textContent = score;
-    gameOverScreen.classList.add('hidden');
-    
-    generateFood();
-
-    if (gameInterval) clearInterval(gameInterval);
-    // Ejecutar el bucle principal cada 100ms (10 FPS)
-    gameInterval = setInterval(gameLoop, 100);
+function updateHighScore() {
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('snakeHighScore', highScore);
+        highScoreDisplay.textContent = highScore;
+    }
 }
 
-function gameLoop() {
-    if (isGameOver()) {
-        handleGameOver();
+function resetGame() {
+    snake = [{ x: 10, y: 10 }];
+    dx = 0;
+    dy = 0;
+    changingDirection = false;
+    score = 0;
+    scoreDisplay.textContent = score;
+    gameOverOverlay.classList.add('hidden');
+    document.addEventListener('keydown', handleKeyPress);
+    upBtn.addEventListener('click', handleMobileClick);
+    downBtn.addEventListener('click', handleMobileClick);
+    leftBtn.addEventListener('click', handleMobileClick);
+    rightBtn.addEventListener('click', handleMobileClick);
+    randomizeFoodPosition();
+    startGame();
+}
+
+function startGame() {
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(mainLoop, GAME_SPEED);
+}
+
+function mainLoop() {
+    if (hasGameEnded()) {
+        showGameOver();
         return;
     }
 
     changingDirection = false;
-    clearCanvas();
-    drawFood();
-    moveSnake();
-    drawSnake();
-}
-
-function clearCanvas() {
-    ctx.fillStyle = '#0d0d13';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-}
-
-function drawSnake() {
-    snake.forEach((part, index) => {
-        // La cabeza tiene un color ligeramente más brillante
-        ctx.fillStyle = index === 0 ? '#66BB6A' : '#4CAF50';
-        ctx.strokeStyle = '#0d0d13';
-        
-        ctx.fillRect(part.x, part.y, gridSize, gridSize);
-        ctx.strokeRect(part.x, part.y, gridSize, gridSize);
-    });
-}
-
-function moveSnake() {
-    // Crear la nueva cabeza basada en la dirección actual
     const head = { x: snake[0].x + dx, y: snake[0].y + dy };
     snake.unshift(head);
 
-    // Verificar si comió la comida
-    const ateFood = snake[0].x === food.x && snake[0].y === food.y;
-    if (ateFood) {
+    const didEatFood = snake[0].x === food.x && snake[0].y === food.y;
+    if (didEatFood) {
         score += 10;
-        scoreElement.textContent = score;
-        generateFood();
+        scoreDisplay.textContent = score;
+        updateHighScore();
+        randomizeFoodPosition();
     } else {
-        // Si no comió, elimina la cola para mantener el tamaño constante
         snake.pop();
     }
 }
 
-function generateFood() {
-    let validPosition = false;
-    
-    while (!validPosition) {
-        food.x = Math.floor(Math.random() * tileCount) * gridSize;
-        food.y = Math.floor(Math.random() * tileCount) * gridSize;
-
-        // Verificar que la comida no caiga dentro del cuerpo de la serpiente
-        validPosition = !snake.some(part => part.x === food.x && part.y === food.y);
-    }
+function drawSnakePart(snakePart) {
+    ctx.fillStyle = 'lime';
+    ctx.strokestyle = 'darkgreen';
+    ctx.fillRect(snakePart.x * GRID_SIZE, snakePart.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
+    ctx.strokeRect(snakePart.x * GRID_SIZE, snakePart.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
 }
 
 function drawFood() {
-    ctx.fillStyle = '#FF5252';
-    ctx.beginPath();
-    // Dibujar la comida como un círculo para diferenciarla de la serpiente
-    const radius = gridSize / 2;
-    ctx.arc(food.x + radius, food.y + radius, radius - 2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = 'red';
+    ctx.strokestyle = 'darkred';
+    ctx.fillRect(food.x * GRID_SIZE, food.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
+    ctx.strokeRect(food.x * GRID_SIZE, food.y * GRID_SIZE, GRID_SIZE, GRID_SIZE);
 }
 
-function changeDirection(event) {
-    const key = event.key.toLowerCase();
-    const keyCode = event.keyCode;
-
-    // Evitar que las teclas de flechas desplacen la página hacia arriba o abajo
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
-        event.preventDefault();
-    }
-
-    if (key === 'arrowleft' || key === 'a') setDirection('left');
-    if (key === 'arrowup' || key === 'w') setDirection('up');
-    if (key === 'arrowright' || key === 'd') setDirection('right');
-    if (key === 'arrowdown' || key === 's') setDirection('down');
+function clearCanvas() {
+    ctx.fillStyle = '#0d0d13'; // Background color matching CSS
+    ctx.strokestyle = 'black';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeRect(0, 0, canvas.width, canvas.height);
 }
 
-function setDirection(dir) {
-    if (changingDirection) return;
-
-    const goingUp = dy === -gridSize;
-    const goingDown = dy === gridSize;
-    const goingRight = dx === gridSize;
-    const goingLeft = dx === -gridSize;
-
-    if (dir === 'left' && !goingRight) {
-        dx = -gridSize;
-        dy = 0;
-        changingDirection = true;
-    }
-    if (dir === 'up' && !goingDown) {
-        dx = 0;
-        dy = -gridSize;
-        changingDirection = true;
-    }
-    if (dir === 'right' && !goingLeft) {
-        dx = gridSize;
-        dy = 0;
-        changingDirection = true;
-    }
-    if (dir === 'down' && !goingUp) {
-        dx = 0;
-        dy = gridSize;
-        changingDirection = true;
-    }
-}
-
-function isGameOver() {
-    const head = snake[0];
-
-    // Colisión con paredes
-    const hitLeftWall = head.x < 0;
-    const hitRightWall = head.x >= canvas.width;
-    const hitTopWall = head.y < 0;
-    const hitBottomWall = head.y >= canvas.height;
-
-    if (hitLeftWall || hitRightWall || hitTopWall || hitBottomWall) {
-        return true;
-    }
-
-    // Colisión con el propio cuerpo (empezando desde la posición 1 en adelante)
+function drawGame() {
+    clearCanvas();
+    drawSnakePart(snake[0]); // Draw head differently if needed
     for (let i = 1; i < snake.length; i++) {
-        if (head.x === snake[i].x && head.y === snake[i].y) {
-            return true;
-        }
+        drawSnakePart(snake[i]);
     }
-
-    return false;
+    drawFood();
 }
 
-function handleGameOver() {
+function randomizeFoodPosition() {
+    let newFoodPosition;
+    do {
+        newFoodPosition = {
+            x: Math.floor(Math.random() * (canvas.width / GRID_SIZE)),
+            y: Math.floor(Math.random() * (canvas.height / GRID_SIZE))
+        };
+    } while (isFoodOnSnake(newFoodPosition));
+    food = newFoodPosition;
+}
+
+function isFoodOnSnake(position) {
+    return snake.some(segment => segment.x === position.x && segment.y === position.y);
+}
+
+function hasGameEnded() {
+    const hitLeftWall = snake[0].x < 0;
+    const hitRightWall = snake[0].x >= canvas.width / GRID_SIZE;
+    const hitTopWall = snake[0].y < 0;
+    const hitBottomWall = snake[0].y >= canvas.height / GRID_SIZE;
+
+    const hitSelf = snake.slice(1).some(segment => segment.x === snake[0].x && segment.y === snake[0].y);
+
+    return hitLeftWall || hitRightWall || hitTopWall || hitBottomWall || hitSelf;
+}
+
+function showGameOver() {
+    finalScoreDisplay.textContent = score;
+    gameOverOverlay.classList.remove('hidden');
+    document.removeEventListener('keydown', handleKeyPress);
+    upBtn.removeEventListener('click', handleMobileClick);
+    downBtn.removeEventListener('click', handleMobileClick);
+    leftBtn.removeEventListener('click', handleMobileClick);
+    rightBtn.removeEventListener('click', handleMobileClick);
     clearInterval(gameInterval);
+}
 
-    // Actualizar High Score si corresponde
-    if (score > highScore) {
-        highScore = score;
-        localStorage.setItem('snakeHighScore', highScore);
-        highScoreElement.textContent = highScore;
+function changeDirection(newDirection) {
+    if (changingDirection) return;
+    changingDirection = true;
+
+    const currentDirection = { x: dx, y: dy };
+
+    // Prevent 180 degree turns
+    if ((newDirection.x === -currentDirection.x && newDirection.y === -currentDirection.y) || (newDirection.x === 0 && newDirection.y === 0)) {
+        return;
     }
 
-    finalScoreElement.textContent = score;
-    gameOverScreen.classList.remove('hidden');
+    dx = newDirection.x;
+    dy = newDirection.y;
 }
+
+function handleKeyPress(event) {
+    const keyPressed = event.key.toLowerCase();
+    switch (keyPressed) {
+        case 'arrowup':
+        case 'w':
+            changeDirection(UP);
+            break;
+        case 'arrowdown':
+        case 's':
+            changeDirection(DOWN);
+            break;
+        case 'arrowleft':
+        case 'a':
+            changeDirection(LEFT);
+            break;
+        case 'arrowright':
+        case 'd':
+            changeDirection(RIGHT);
+            break;
+    }
+}
+
+function handleMobileClick(event) {
+    const buttonId = event.target.id;
+    switch (buttonId) {
+        case 'up-btn':
+            changeDirection(UP);
+            break;
+        case 'down-btn':
+            changeDirection(DOWN);
+            break;
+        case 'left-btn':
+            changeDirection(LEFT);
+            break;
+        case 'right-btn':
+            changeDirection(RIGHT);
+            break;
+    }
+}
+
+// Initial setup
+highScoreDisplay.textContent = highScore;
+randomizeFoodPosition();
+
+restartButton.addEventListener('click', resetGame);
+
+// Initial game start after setup
+resetGame();
+
+// Game loop drawing
+setInterval(drawGame, 100);
