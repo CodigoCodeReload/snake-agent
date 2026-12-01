@@ -1,0 +1,84 @@
+.gameCanvas {
+    background-color: #0d0d13;
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    border-radius: 4px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+    background-color: #45a049;
+    transform: scale(1.05);
+}
+
+.mobile-controls {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.d-row {
+    display: flex;
+    gap: 8px;
+}
+
+.d-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    background-color: #2a2a3a;
+    border: 1px solid #3a3a50;
+}
+
+.d-btn:active {
+    background-color: #4CAF50;
+}
+
+@media (max-width: 600px) {
+    .mobile-controls {
+        display: flex;
+    }
+}
+
+.controls-hint {
+    color: #8a8a9a;
+    font-size: 0.9rem;
+    text-align: center;
+}

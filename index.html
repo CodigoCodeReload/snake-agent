@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="src/styles/game.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Snake Game</h1>
+        <div class="score-board">
+            <div class="score-box">Puntaje: <span id="score">0</span></div>
+            <div class="score-box">Mejor Puntaje: <span id="highScore">0</span></div>
+        </div>
+        <div class="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+            <div id="gameOverOverlay" class="overlay hidden">
+                <p class="message">¡Juego Terminado!</p>
+                <button id="restartButton">Reiniciar Juego</button>
+            </div>
+        </div>
+        <div class="controls-hint">Usa las flechas del teclado o los botones para moverte.</div>
+        <div class="mobile-controls">
+            <div class="d-row">
+                <button id="up" class="d-btn">&#8593;</button>
+            </div>
+            <div class="d-row">
+                <button id="left" class="d-btn">&#8592;</button>
+                <button id="down" class="d-btn">&#8595;</button>
+                <button id="right" class="d-btn">&#8594;</button>
+            </div>
+        </div>
+    </div>
+    <script src="src/game.js"></script>
+</body>
+</html>
